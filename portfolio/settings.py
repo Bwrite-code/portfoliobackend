@@ -22,6 +22,7 @@ DEBUG = env.get('DEBUG', 'False').lower() == 'true'
 ALLOWED_HOSTS = [
     os.environ.get("RENDER_EXTERNAL_HOSTNAME", "localhost"),
     "127.0.0.1",
+    "portfoliobackend-8lxx.onrender.com",   # ✅ Render backend
 ]
 
 # Application definition
@@ -114,16 +115,17 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 # Default primary key field type
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# CORS settings
-if 'RENDER_EXTERNAL_HOSTNAME' in os.environ:
-    CORS_ALLOWED_ORIGINS = [f"https://{os.environ['RENDER_EXTERNAL_HOSTNAME']}"]
-else:
-    CORS_ALLOWED_ORIGINS = env.get('CORS_ALLOWED_ORIGINS', '').split(',')
-
-# Allow localhost for dev (React on Vite)
-CORS_ALLOWED_ORIGINS += [
-    "http://localhost:5173",
+# ✅ CORS settings
+CORS_ALLOWED_ORIGINS = [
+    "https://portfoliofrontend-five.vercel.app",  # React frontend
+    "http://localhost:5173",                      # Local Vite dev
     "http://127.0.0.1:5173",
+]
+
+# ✅ CSRF Trusted Origins (important for admin & frontend POST requests)
+CSRF_TRUSTED_ORIGINS = [
+    "https://portfoliobackend-8lxx.onrender.com",
+    "https://portfoliofrontend-five.vercel.app",
 ]
 
 # Security settings
@@ -143,4 +145,4 @@ REST_FRAMEWORK = {
 # Email settings
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'  # For dev
 DEFAULT_FROM_EMAIL = env.get('DEFAULT_FROM_EMAIL', 'noreply@example.com')
-ADMIN_EMAIL = env.get('ADMIN_EMAIL', 'admin@example.com')
+ADMIN_EMAIL = env.get('ADMIN_EMAIL', 'idowuibitayo@protonmail.com')
