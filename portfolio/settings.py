@@ -2,6 +2,7 @@ import os
 from pathlib import Path
 from .utils import load_env_variables
 import dj_database_url
+from django.core.management.utils import get_random_secret_key
 
 # Build paths inside the project
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -10,10 +11,12 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 env = load_env_variables()
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = env['SECRET_KEY']
+SECRET_KEY = env.get('SECRET_KEY')
+if not SECRET_KEY:
+    SECRET_KEY = get_random_secret_key()  # fallback for local dev
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False if env['DEBUG'].lower() == 'false' else True
+DEBUG = env.get('DEBUG', 'False').lower() == 'true'
 
 # Hosts
 ALLOWED_HOSTS = [
@@ -73,10 +76,10 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'portfolio.wsgi.application'
 
-# Database
+# Database (Render: Postgres, Local: SQLite fallback)
 DATABASES = {
     'default': dj_database_url.config(
-        default=env['DATABASE_URL'],
+        default=env.get('DATABASE_URL', f'sqlite:///{BASE_DIR / "db.sqlite3"}'),
         conn_max_age=600,
         conn_health_checks=True
     )
@@ -139,5 +142,5 @@ REST_FRAMEWORK = {
 
 # Email settings
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'  # For dev
-DEFAULT_FROM_EMAIL = env['DEFAULT_FROM_EMAIL']
-ADMIN_EMAIL = env['ADMIN_EMAIL']
+DEFAULT_FROM_EMAIL = env.get('DEFAULT_FROM_EMAIL', 'noreply@example.com')
+ADMIN_EMAIL = env.get('ADMIN_EMAIL', 'admin@example.com')
