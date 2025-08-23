@@ -7,6 +7,8 @@ pip install -r requirements.txt
 
 echo "⚡ Running Django migrations..."
 python manage.py migrate
+# Automatically create superuser using environment variables
+python manage.py createsuperuser --noinput
 
 echo "⚡ Collecting static files..."
 python manage.py collectstatic --no-input
